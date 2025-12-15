@@ -13,6 +13,5 @@
 import { Redirect } from 'expo-router';
 
 export default function Index() {
-  // SKIP LOGIN - Langsung ke home untuk scan!
   return <Redirect href="/(tabs)" />;
 }

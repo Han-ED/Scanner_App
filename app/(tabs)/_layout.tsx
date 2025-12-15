@@ -3,11 +3,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { View, Text } from 'react-native';
 
 export default function TabLayout() {
-  // Detect current route segment
   const segments = useSegments();
   const current = segments[segments.length - 1];
 
-  // Dynamic title per page
   const getPageTitle = (routeName: string) => {
     switch (routeName) {
       case 'index':
@@ -24,7 +22,6 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={({ route }) => ({
-        // HEADER BIRU PREMIUM
         headerStyle: {
           backgroundColor: '#3B82F6',
           height: 100,
@@ -59,12 +56,8 @@ export default function TabLayout() {
         ),
 
         headerTitleAlign: 'left',
-
-        // TAB BAR MODERN
         tabBarStyle: {
           backgroundColor: '#fff',
-          height: 68,
-          paddingBottom: 10,
           paddingTop: 10,
           borderTopWidth: 0,
 

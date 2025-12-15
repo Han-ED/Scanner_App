@@ -26,19 +26,18 @@ export default function ScannerModal({ visible, onClose }: Props) {
   const cardRef = useRef<View>(null);
   const [isPrinting, setIsPrinting] = useState(false);
 
-  const scanLock = useRef(false); // synchronous flag, jauh lebih cepat dari state
+  const scanLock = useRef(false);
 
-    const handleBarCodeScanned = ({ data }: { data: string }) => {
-    // Gunakan ref lock → instant, tidak menunggu render
-    if (scanLock.current) return; // langsung stop spam frames
-    scanLock.current = true; // lock scanning
+  const handleBarCodeScanned = ({ data }: { data: string }) => {
+    if (scanLock.current) return;
+    scanLock.current = true;
 
     setScanned(true);
     processScan(data);
   };
 
   const processScan = async (qrData: string) => {
-    if (isPrinting) return; 
+    if (isPrinting) return;
     setIsPrinting(true);
     const data = MOCK_QR_DATA[qrData];
     if (data) {
@@ -53,12 +52,10 @@ export default function ScannerModal({ visible, onClose }: Props) {
       setIsProcessing(true);
       setPrintStatus('generating');
 
-      // Close scanner modal, show preview modal
       onClose();
       setUseCamera(false);
       setShowPreview(true);
 
-      // Wait for render to complete
       setTimeout(async () => {
         setPrintStatus('capturing');
         await captureAndPrint();
@@ -73,16 +70,13 @@ export default function ScannerModal({ visible, onClose }: Props) {
   const captureAndPrint = async () => {
     try {
       if (!cardRef.current) {
-        console.log('cardRef not ready');
         Alert.alert('Error', 'Card reference tidak tersedia');
         handleClosePreview();
         return;
       }
 
-      console.log('Starting capture...');
       setPrintStatus('printing');
 
-      // Capture view as image with high quality
       const uri = await captureRef(cardRef, {
         format: 'png',
         quality: 1,
@@ -90,20 +84,14 @@ export default function ScannerModal({ visible, onClose }: Props) {
         height: 1069,
       });
 
-      console.log('Captured successfully:', uri);
-
-      // Print image
       await Print.printAsync({
         uri,
         width: 257,
         height: 364,
       });
 
-      console.log('Print command sent');
-
       setPrintStatus('done');
 
-      // Show success
       setTimeout(() => {
         handleClosePreview();
         setIsPrinting(false);
@@ -112,7 +100,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
       }, 1500);
 
     } catch (error) {
-      console.log('Print gagal (ditangani dengan aman)');
       setIsPrinting(false);
       scanLock.current = false;
       handleClosePreview();
@@ -152,7 +139,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
 
   return (
     <>
-      {/* Scanner Modal */}
       <Modal
         visible={visible}
         animationType="slide"
@@ -163,7 +149,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
           <View style={styles.container}>
             <Text style={styles.title}>Scan QR Code Visitor</Text>
 
-            {/* Camera View atau Placeholder */}
             {useCamera && permission?.granted ? (
               <View style={styles.cameraContainer}>
                 <CameraView
@@ -195,7 +180,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
               </View>
             )}
 
-            {/* Toggle Camera Button */}
             <TouchableOpacity
               style={[styles.cameraToggleButton, useCamera && styles.cameraToggleButtonActive]}
               onPress={handleUseCameraToggle}
@@ -211,48 +195,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
               </Text>
             </TouchableOpacity>
 
-            {/* Simulasi untuk development
-            <View style={styles.simulationContainer}>
-              <Text style={styles.simulationLabel}>Mode Simulasi (Development)</Text>
-              <View style={styles.pickerContainer}>
-                <TouchableOpacity 
-                  style={[styles.pickerButton, simulatedId === '1' && styles.pickerButtonActive]}
-                  onPress={() => setSimulatedId('1')}
-                  disabled={isProcessing}
-                >
-                  <Text style={[styles.pickerText, simulatedId === '1' && styles.pickerTextActive]}>
-                    ID 1 - John Doe
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.pickerButton, simulatedId === '2' && styles.pickerButtonActive]}
-                  onPress={() => setSimulatedId('2')}
-                  disabled={isProcessing}
-                >
-                  <Text style={[styles.pickerText, simulatedId === '2' && styles.pickerTextActive]}>
-                    ID 2 - Jane Smith
-                  </Text>
-                </TouchableOpacity>
-              </View>
-              <TouchableOpacity 
-                style={[styles.simulateButton, isProcessing && styles.simulateButtonDisabled]}
-                onPress={handleSimulatedScan}
-                disabled={isProcessing}
-              >
-                {isProcessing ? (
-                  <>
-                    <Ionicons name="hourglass-outline" size={20} color="#fff" />
-                    <Text style={styles.simulateButtonText}>Processing...</Text>
-                  </>
-                ) : (
-                  <>
-                    <Ionicons name="print-outline" size={20} color="#fff" />
-                    <Text style={styles.simulateButtonText}>Scan & Print ID Card</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View> */}
-
             <TouchableOpacity
               style={styles.closeButton}
               onPress={onClose}
@@ -264,7 +206,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
         </View>
       </Modal>
 
-      {/* Preview & Print Modal - PURE REACT NATIVE! */}
       <Modal
         visible={showPreview}
         transparent={true}
@@ -273,7 +214,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
       >
         <View style={styles.previewOverlay}>
           <View style={styles.previewContainer}>
-            {/* Header */}
             <View style={styles.previewHeader}>
               <View style={styles.headerIconContainer}>
                 <Ionicons name="document-text" size={28} color="#10b981" />
@@ -281,7 +221,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
               <Text style={styles.previewTitle}>ID Card Preview</Text>
             </View>
 
-            {/* Status Indicator */}
             <View style={styles.statusContainer}>
               {printStatus === 'generating' && (
                 <>
@@ -309,7 +248,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
               )}
             </View>
 
-            {/* ID Card Preview - SCALED VERSION */}
             {cardData && (
               <View style={styles.previewCardContainer}>
                 <ScrollView
@@ -330,7 +268,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
               </View>
             )}
 
-            {/* Footer Info */}
             <View style={styles.previewFooter}>
               <View style={styles.footerItem}>
                 <Ionicons name="document-outline" size={16} color="#6B7280" />
@@ -349,7 +286,6 @@ export default function ScannerModal({ visible, onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  // Scanner Modal Styles
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.9)',
@@ -382,7 +318,6 @@ const styles = StyleSheet.create({
   },
   cameraOverlay: {
     flex: 1,
-    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -472,58 +407,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
-  simulationContainer: {
-    marginBottom: 16,
-  },
-  simulationLabel: {
-    fontSize: 13,
-    color: '#6B7280',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  pickerContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
-  },
-  pickerButton: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#fff',
-  },
-  pickerButtonActive: {
-    backgroundColor: '#10b981',
-    borderColor: '#10b981',
-  },
-  pickerText: {
-    fontSize: 12,
-    color: '#6B7280',
-    textAlign: 'center',
-  },
-  pickerTextActive: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  simulateButton: {
-    backgroundColor: '#10b981',
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  simulateButtonDisabled: {
-    backgroundColor: '#9CA3AF',
-  },
-  simulateButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
   closeButton: {
     backgroundColor: '#F3F4F6',
     padding: 16,
@@ -535,8 +418,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-
-  // Preview Modal Styles
   previewOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.95)',

@@ -8,7 +8,6 @@ import { profileStyles as styles } from '@/styles/profileStyles';
 export default function ProfileScreen() {
   const { currentUser } = useAuth();
 
-  // Jika belum login, tampilkan prompt untuk login
   if (!currentUser) {
     return (
       <View style={styles.container}>
@@ -56,7 +55,7 @@ export default function ProfileScreen() {
             <Text style={styles.position}>{currentUser.position}</Text>
           </View>
 
-          {/* QR Code Section */}
+          {}
           <View style={styles.qrSection}>
             <Text style={styles.qrTitle}>QR Code Saya</Text>
             <View style={styles.qrWrapper}>
@@ -72,7 +71,7 @@ export default function ProfileScreen() {
             </Text>
           </View>
 
-          {/* Profile Details */}
+          {}
           <View style={styles.detailsSection}>
             <Text style={styles.sectionTitle}>Informasi Detail</Text>
             {profileData.map((item, index) => (
