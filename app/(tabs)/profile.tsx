@@ -1,12 +1,37 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
+import { Link } from 'expo-router';
+import { profileStyles as styles } from '@/styles/profileStyles';
 
 export default function ProfileScreen() {
   const { currentUser } = useAuth();
 
-  if (!currentUser) return null;
+  if (!currentUser) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.noUserContainer}>
+          <View style={styles.noUserIcon}>
+            <Ionicons name="person-outline" size={64} color="#9CA3AF" />
+          </View>
+          <Text style={styles.noUserTitle}>Profile Tidak Tersedia</Text>
+          <Text style={styles.noUserText}>
+            Login untuk melihat profile Anda dan mendapatkan QR Code personal
+          </Text>
+          <Link href="/auth" asChild>
+            <TouchableOpacity style={styles.loginButton}>
+              <Ionicons name="log-in-outline" size={20} color="#fff" />
+              <Text style={styles.loginButtonText}>Login / Register</Text>
+            </TouchableOpacity>
+          </Link>
+          <Text style={styles.noUserHint}>
+            Anda tetap bisa scan QR Code tanpa login
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   const profileData = [
     { label: 'Company', value: currentUser.company, icon: 'business-outline' },
@@ -30,7 +55,7 @@ export default function ProfileScreen() {
             <Text style={styles.position}>{currentUser.position}</Text>
           </View>
 
-          {/* QR Code Section */}
+          {}
           <View style={styles.qrSection}>
             <Text style={styles.qrTitle}>QR Code Saya</Text>
             <View style={styles.qrWrapper}>
@@ -46,7 +71,7 @@ export default function ProfileScreen() {
             </Text>
           </View>
 
-          {/* Profile Details */}
+          {}
           <View style={styles.detailsSection}>
             <Text style={styles.sectionTitle}>Informasi Detail</Text>
             {profileData.map((item, index) => (
@@ -72,113 +97,3 @@ export default function ProfileScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  card: {
-    backgroundColor: '#fff',
-    margin: 16,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    overflow: 'hidden',
-  },
-  avatarSection: {
-    alignItems: 'center',
-    paddingVertical: 32,
-    paddingHorizontal: 16,
-    backgroundColor: '#F9FAFB',
-  },
-  avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#3B82F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  name: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#1F2937',
-  },
-  position: {
-    fontSize: 16,
-    color: '#6B7280',
-    marginTop: 4,
-  },
-  qrSection: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  qrTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1F2937',
-    marginBottom: 16,
-  },
-  qrWrapper: {
-    padding: 16,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#E5E7EB',
-    marginBottom: 12,
-  },
-  qrSubtext: {
-    fontSize: 13,
-    color: '#6B7280',
-    textAlign: 'center',
-  },
-  detailsSection: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1F2937',
-    marginBottom: 16,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    gap: 12,
-  },
-  detailBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  detailIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#EFF6FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  detailContent: {
-    flex: 1,
-  },
-  label: {
-    fontSize: 13,
-    color: '#6B7280',
-    marginBottom: 2,
-  },
-  value: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#1F2937',
-  },
-});
